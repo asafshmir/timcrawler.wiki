@@ -1,1 +1,1 @@
-Welcome to the timcrawler wiki!
+Welcome to the timcrawler - A modified bittorrent client for academic research
