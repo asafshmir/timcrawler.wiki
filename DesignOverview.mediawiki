@@ -32,7 +32,7 @@ Log any relevant information for indicating abandonments, and the relevant measu
 Indicating an abandonment with high certainty is pretty difficult, and therefore we log any information that might help us do so (even information that we still can’t tell how it might help us). In order to be able to collect lots of data and make the analysis easier, we use a DB to store all relevant events. The basic data blocks that store the events:
 * Test - running of a single TIMCrawler. Holds information about the swarm and client’s operation mode.
 * Session - a single connection with a peer, starting from the handshake and ending with the peer’s disconnection. Hold information about the peer, session times, peer’s download and completion rate at the end of the session. Note that we can have several sessions with a peer on a single test. In that case, the last session will be taken into consideration when analyzing abandonments.
-  * Tracker session - information received from the tracker about the peer (the last time we got the peer’s details from the tracker).
+* Tracker session - information received from the tracker about the peer (the last time we got the peer’s details from the tracker).
 
 ===Analysis===
 Perform [AnalysisGuide deep analysis] of the logged events in order to indicate abandonment, and find the relevant measures during each abandonment.
@@ -43,8 +43,8 @@ Perform [AnalysisGuide deep analysis] of the logged events in order to indicate 
 ====Operation modes====
 Added an option to run the client in different modes to test where we get the best results (best statistics). The modes are:
 * Normal - No change in the behaviour of the original client.
-* !NeverNotifySeeder - When reaching a certain completion rate (configurable), stop sending HAVE messages when acquiring a new piece, and stop updating the bitfield sent to other peers upon a successful connection. Continue to download normally until full completion. The purpose is never to be seen as seeders to other peers, in case some clients stop sending HAVE messages to seeders.
-* !HalfSeedDropNewPieces - When reaching a certain completion rate (configurable), ignore incoming pieces but in all other ways continue to act normally - request new pieces, upload etc. The purpose is to forever stay as active as possible to maintain substantial communication with other peers for as long as possible.
+* NeverNotifySeeder - When reaching a certain completion rate (configurable), stop sending HAVE messages when acquiring a new piece, and stop updating the bitfield sent to other peers upon a successful connection. Continue to download normally until full completion. The purpose is never to be seen as seeders to other peers, in case some clients stop sending HAVE messages to seeders.
+* HalfSeedDropNewPieces - When reaching a certain completion rate (configurable), ignore incoming pieces but in all other ways continue to act normally - request new pieces, upload etc. The purpose is to forever stay as active as possible to maintain substantial communication with other peers for as long as possible.
 
 ====Reconnect to known peers====
 Constantly reconnect to clients that were connected to us in order to maintain their status.
@@ -55,11 +55,11 @@ Send announce requests to tracker much more often than regular Clients (configur
 ====Connect to peers====
 Use a threadpool for connecting to new peers received from tracker. This is done to accelerate the peer connection process.
 
-===!StatsLogger===
+===StatsLogger===
 * This is a module designed to keep track of all information of other peers which is relevant to our goals.
-* This information is logged using !StatsWriter module.
+* This information is logged using StatsWriter module.
 * For each peer the Client connects to - create and maintain a “Session” block of data (e.g. time of connection, number of times connected to this peer, download rate, completion rate etc). 
-* When a peer disconnects - log this session’s data using !StatsWriter.
+* When a peer disconnects - log this session’s data using StatsWriter.
 * For each Announce message received from the tracker - log all peers that were announced. The motivation for this: if we get a peer from the tracker some time after we’ve considered it to have abandoned the swarm (because it has disconnected from our client and is not accepting connections at all) - that will mean that this peer didn’t in fact abandon the swarm.  This scenario is possible when a peer changed its peerId or ip/port, or if it refuses connections from our client after disconnecting from it (we are not sure yet whether this is a possible scenario because it should first connect anyway on its listening port and then disconnect).
 
 ===DBStatsWriter===
